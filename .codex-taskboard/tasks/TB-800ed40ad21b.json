@@ -3,7 +3,7 @@
   "title": "完善任务逻辑链编辑与续接",
   "summary": "在 LataleSrc 实际使用任务画布，在执行中根据证据增删节点和连线；验证热重载、多人编辑冲突保护以及断点续接。",
   "stage": "review",
-  "revision": 37,
+  "revision": 39,
   "workflow": {
     "nodes": [
       {
@@ -174,7 +174,7 @@
     }
   ],
   "createdAt": "2026-11-27T16:04:41.074Z",
-  "updatedAt": "2026-11-28T00:08:00.782Z",
+  "updatedAt": "2026-11-28T00:10:25.560Z",
   "repairCycles": [
     {
       "id": "a9e1e6eb-c650-4ea2-b9eb-dd99f9ef63f6",
