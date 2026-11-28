@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codex Taskboard</title>
+  <style>
+    :root { color-scheme: light; --ink:#18243a; --muted:#68768b; --line:#dce3ec; --blue:#2854d4; --paper:#fff; font:14px/1.5 'Segoe UI','Microsoft YaHei',sans-serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f2f5f9; color:var(--ink); }
+    header { padding:12px clamp(16px,4vw,56px); background:var(--paper); border-bottom:1px solid var(--line); }
+    header strong { font-size:16px; }
+    main { max-width:1500px; margin:auto; padding:clamp(20px,4vw,48px); }
+    .toolbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:18px; }
+    .toolbar nav { display:flex; flex-wrap:wrap; gap:8px; }
+    h1 { font-size:clamp(24px,4vw,34px); letter-spacing:-.04em; margin:0; }
+    h2 { font-size:15px; margin:0 0 12px; }
+    a { color:var(--blue); }
+    button,a.button { display:inline-flex; align-items:center; padding:8px 12px; background:white; border:1px solid var(--line); border-radius:7px; color:var(--ink); cursor:pointer; font:inherit; text-decoration:none; }
+    button:hover,a.button:hover { border-color:#8fa1bd; }
+    .primary { color:white; background:var(--blue); border-color:var(--blue); }
+    .lanes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .lane { min-height:210px; background:#e9eef5; border:1px solid #e0e7f0; border-radius:11px; padding:12px; }
+    .count { font:12px Consolas,monospace; color:var(--muted); margin-left:8px; }
+    .cards { display:grid; gap:9px; }
+    .card,.panel { background:white; border:1px solid var(--line); border-radius:9px; padding:14px; }
+    .card { display:grid; gap:5px; }
+    .card a { font-size:15px; font-weight:650; text-decoration:none; overflow-wrap:anywhere; }
+    .card a:hover { text-decoration:underline; }
+    .card p { margin:0; color:var(--muted); overflow-wrap:anywhere; white-space:pre-wrap; }
+    .card small { color:var(--muted); }
+    .card select { margin-top:5px; justify-self:start; }
+    .panel { margin:0 0 14px; }
+    .search-row { display:flex; flex-wrap:wrap; gap:8px; }
+    .search-row input { flex:1; min-width:180px; }
+    label { display:grid; gap:5px; }
+    input,select,textarea { padding:8px; border:1px solid var(--line); border-radius:6px; font:inherit; color:var(--ink); background:#fff; }
+    dialog { width:min(460px,calc(100vw - 24px)); border:1px solid var(--line); border-radius:12px; padding:20px; color:var(--ink); }
+    dialog::backdrop { background:#24345160; }
+    dialog form { display:grid; gap:12px; }
+    dialog h2 { font-size:19px; margin:0; }
+    .actions { display:flex; justify-content:flex-end; gap:8px; }
+    .notice { color:#9b3327; margin:0 0 12px; }
+    .notice:empty { display:none; }
+    .muted { color:var(--muted); }
+    .results p { overflow-wrap:anywhere; white-space:pre-wrap; }
+    [hidden] { display:none!important; }
+    @media(max-width:650px) { .lanes { grid-template-columns:1fr; } .lane { min-height:100px; } .toolbar { align-items:flex-start; flex-direction:column; } }
+  </style>
+</head>
+<body>
+  <header><strong>Codex Taskboard</strong></header>
+  <main>
+    <div class="toolbar">
+      <h1 id="project">项目看板</h1>
+      <nav aria-label="看板操作">
+        <button type="button" id="toggleKnowledge" aria-controls="knowledge" aria-expanded="false">项目知识</button>
+        <button type="button" id="toggleDone" aria-controls="completed" aria-expanded="false">已完成</button>
+        <button type="button" id="newTask" class="primary">新建任务</button>
+      </nav>
+    </div>
+    <p id="notice" class="notice" role="alert"></p>
+    <section class="panel" id="knowledge" hidden>
+      <h2>项目知识</h2>
+      <form id="search" class="search-row">
+        <input id="query" aria-label="知识关键词" placeholder="搜索规则、工具或历史操作">
+        <select id="category" aria-label="知识类别">
+          <option value="">全部类别</option><option value="foundation">基础知识</option><option value="tools">工具知识</option><option value="skills">技能索引</option><option value="experiments">实验记录</option><option value="operations">实际操作</option>
+        </select>
+        <label style="display:flex;align-items:center"><input type="checkbox" id="certifiedOnly">已认证</label>
+        <label style="display:flex;align-items:center"><input type="checkbox" id="includeCandidates">查看待认证经验</label>
+        <button type="submit">搜索</button>
+      </form>
+      <div id="results" class="results" aria-live="polite"></div>
+    </section>
+    <div class="lanes">
+      <section class="lane"><h2>待处理 <span class="count" id="count-todo"></span></h2><div class="cards" id="todo"></div></section>
+      <section class="lane"><h2>处理中 <span class="count" id="count-doing"></span></h2><div class="cards" id="doing"></div></section>
+      <section class="lane"><h2>等待确认 <span class="count" id="count-review"></span></h2><div class="cards" id="review"></div></section>
+    </div>
+    <section id="completed" class="panel" hidden><h2>已完成 <span class="count" id="count-done"></span></h2><div class="cards" id="done"></div></section>
+  </main>
+  <dialog id="createDialog">
+    <form id="createForm">
+      <h2>新建任务</h2>
+      <label>标题<input name="title" required maxlength="160" autofocus></label>
+      <label>目标和验收条件<textarea name="summary" rows="4" maxlength="10000"></textarea></label>
+      <div class="actions"><button type="button" id="cancelCreate">取消</button><button class="primary" type="submit">创建并打开逻辑链</button></div>
+      <p id="createNotice" class="notice" role="alert"></p>
+    </form>
+  </dialog>
+  <script type="module" src="/board.mjs"></script>
+</body>
+</html>

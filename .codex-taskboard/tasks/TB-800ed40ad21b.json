@@ -1,0 +1,219 @@
+{
+  "id": "TB-800ed40ad21b",
+  "title": "完善任务逻辑链编辑与续接",
+  "summary": "在 LataleSrc 实际使用任务画布，在执行中根据证据增删节点和连线；验证热重载、多人编辑冲突保护以及断点续接。",
+  "stage": "review",
+  "revision": 37,
+  "workflow": {
+    "nodes": [
+      {
+        "id": "Start",
+        "role": "entry",
+        "name": "任务入口",
+        "kind": "入口",
+        "x": 0,
+        "y": 0,
+        "instruction": "读取任务目标、验收条件和可用的认证知识。"
+      },
+      {
+        "id": "N1",
+        "name": "核对原设计与现有画布",
+        "instruction": "复用三栏任务视图与自由连线画布，记录当前节点、连线与上下文约定。",
+        "exit": "原设计与交互回归结果均可复核。",
+        "x": 52,
+        "y": 48,
+        "source": "plugins/codex-taskboard/核心设计方案.md",
+        "module": "Codex Taskboard",
+        "added": true,
+        "kind": "验收节点",
+        "layer": 1
+      },
+      {
+        "id": "N2",
+        "name": "验证画布和 MCP 共用逻辑链",
+        "instruction": "在执行中增删节点和连线，核对服务器修订与画布视图。",
+        "exit": "通过 MCP 增量编辑后，已打开的画布同步更新。",
+        "x": 245.0833740234375,
+        "y": 38.66693115234375,
+        "source": "plugins/codex-taskboard/taskboard.test.mjs",
+        "module": "Codex Taskboard",
+        "added": true,
+        "kind": "验收节点",
+        "layer": 2
+      },
+      {
+        "id": "N3",
+        "name": "验证热更新与续接",
+        "instruction": "编辑 MCP 操作模块并保存，检查工具仍从固定地址使用。保存当前节点、证据和后续步骤。",
+        "exit": "同一连接可发现新的操作，重新打开任务可读取摘要。",
+        "x": 415.1666564941406,
+        "y": 58.66680908203125,
+        "source": "plugins/codex-taskboard/registry.mjs",
+        "module": "Codex Taskboard",
+        "added": true,
+        "kind": "验收节点",
+        "layer": 3
+      },
+      {
+        "id": "N4",
+        "name": "验证编辑冲突与草稿恢复",
+        "kind": "逻辑对象",
+        "module": "Codex Taskboard",
+        "desc": "并行更新同一任务，核对旧修订被拒绝且本地草稿可导…",
+        "instruction": "并行更新同一任务，核对旧修订被拒绝且本地草稿可导出。",
+        "exit": "旧修订返回 409，保存后的节点和连线可从项目数据恢复。",
+        "tone": "amber",
+        "added": true,
+        "x": 358.2269592285156,
+        "y": 307.8865966796875,
+        "source": "plugins/codex-taskboard/taskboard.test.mjs",
+        "layer": 4
+      },
+      {
+        "id": "N5",
+        "name": "验收认证知识修复与经验归档",
+        "kind": "Agent 增量",
+        "module": "Codex Taskboard",
+        "desc": "依据执行中新发现的证据，补充函数、地址、模块、数…",
+        "instruction": "依据执行中新发现的证据，补充函数、地址、模块、数据结构或约束对象，并记录来源。",
+        "exit": "写明要执行的检查、预期结果及实际证据位置，并依据实际结果判定通过或失败。",
+        "tone": "amber",
+        "added": true,
+        "x": 114.16498289717005,
+        "y": 254.9416738875369,
+        "source": "",
+        "layer": 4
+      },
+      {
+        "id": "Finish",
+        "role": "exit",
+        "name": "验收出口",
+        "kind": "出口",
+        "x": 0,
+        "y": 0,
+        "instruction": "汇总复验结果，并将有证据的任务经验提交到项目知识库。"
+      }
+    ],
+    "edges": [
+      {
+        "from": "N1",
+        "to": "N2",
+        "mode": "forward"
+      },
+      {
+        "from": "N2",
+        "to": "N3",
+        "mode": "forward"
+      },
+      {
+        "from": "N3",
+        "to": "N4",
+        "mode": "forward"
+      },
+      {
+        "from": "Start",
+        "to": "N1",
+        "mode": "forward"
+      },
+      {
+        "from": "N1",
+        "to": "N5",
+        "mode": "forward"
+      },
+      {
+        "from": "N4",
+        "to": "Finish",
+        "mode": "forward"
+      },
+      {
+        "from": "N5",
+        "to": "Finish",
+        "mode": "forward"
+      },
+      {
+        "from": "N5",
+        "to": "N2",
+        "mode": "forward",
+        "label": "证据不一致时重新核对"
+      }
+    ],
+    "layout": "layered"
+  },
+  "checkpoint": {
+    "nodeId": "N5",
+    "summary": "已验收纵向六层画布、缩放和尺寸持久化，并将本次验收经验归档。",
+    "next": "在项目知识中审核候选经验，复用已认证规则。",
+    "evidence": [
+      "plugins/codex-taskboard/taskboard.test.mjs",
+      "plugins/codex-taskboard/repair-cycle.test.mjs",
+      ".codex-taskboard/knowledge/lessons/lesson-ccb857113772ac65.json"
+    ],
+    "savedAt": "2026-11-28T00:08:00.776Z"
+  },
+  "events": [
+    {
+      "nodeId": "N4",
+      "summary": "画布新增节点和 MCP 增量连线已持久化，已验证操作可热加载。",
+      "next": "补充浏览器端冲突草稿恢复回归。",
+      "evidence": [
+        "plugins/codex-taskboard/taskboard.test.mjs",
+        "plugins/codex-taskboard/workflow-sync.mjs"
+      ],
+      "savedAt": "2026-11-27T16:06:46.097Z"
+    },
+    {
+      "nodeId": "N5",
+      "summary": "已验收纵向六层画布、缩放和尺寸持久化，并将本次验收经验归档。",
+      "next": "在项目知识中审核候选经验，复用已认证规则。",
+      "evidence": [
+        "plugins/codex-taskboard/taskboard.test.mjs",
+        "plugins/codex-taskboard/repair-cycle.test.mjs",
+        ".codex-taskboard/knowledge/lessons/lesson-ccb857113772ac65.json"
+      ],
+      "savedAt": "2026-11-28T00:08:00.776Z"
+    }
+  ],
+  "createdAt": "2026-11-27T16:04:41.074Z",
+  "updatedAt": "2026-11-28T00:08:00.782Z",
+  "repairCycles": [
+    {
+      "id": "a9e1e6eb-c650-4ea2-b9eb-dd99f9ef63f6",
+      "nodeId": "N5",
+      "recordedAt": "2026-11-27T23:54:51.413Z",
+      "status": "verified",
+      "knowledge": {
+        "id": "verification-exit",
+        "title": "验证节点必须填写完成条件",
+        "source": ".codex-taskboard/knowledge/foundation/verification-exit.md",
+        "digest": "a01f43d6cc63bb7532502fe09e145e90381b816a9ca5b85d95e59da5a7532298",
+        "rule": {
+          "type": "fill_empty_exit",
+          "value": "写明要执行的检查、预期结果及实际证据位置，并依据实际结果判定通过或失败。"
+        }
+      },
+      "initialHash": "5834fb7741e300d7cb08a072a44142e6f758ff8fc46245167721a2c538da4224",
+      "finalHash": "8dfe682089ddb18c9b86e479f5e2eba241a8d646114ac3613ccb1346f69df7dc",
+      "checks": [
+        {
+          "phase": "initial",
+          "passed": false,
+          "message": "完成条件为空。"
+        },
+        {
+          "phase": "recheck",
+          "passed": true,
+          "message": "重新检查完成条件。"
+        }
+      ],
+      "changes": [
+        {
+          "nodeId": "N5",
+          "field": "exit",
+          "before": "",
+          "after": "写明要执行的检查、预期结果及实际证据位置，并依据实际结果判定通过或失败。"
+        }
+      ],
+      "lessonId": "lesson-a9764fc8aaf5877a"
+    }
+  ]
+}

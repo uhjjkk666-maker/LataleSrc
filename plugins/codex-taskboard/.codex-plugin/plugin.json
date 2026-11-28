@@ -1,0 +1,15 @@
+{
+  "name": "codex-taskboard",
+  "version": "0.2.0",
+  "description": "编辑任务逻辑链、检索项目知识并从保存的节点继续。",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Codex Taskboard",
+    "shortDescription": "任务看板与可编辑逻辑链",
+    "category": "Productivity",
+    "composerIcon": "./assets/taskboard.png",
+    "logo": "./assets/taskboard.png",
+    "brandColor": "#284BAB"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "taskboard": { "type": "streamable-http", "url": "http://127.0.0.1:4178/mcp" }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "lesson-a9764fc8aaf5877a",
+  "title": "任务经验 · 验证节点完成条件",
+  "excerpt": "当验证节点缺少完成条件时，补充检查、预期结果与证据位置的模板。修订后重新检查字段完整性。",
+  "rule": {
+    "type": "fill_empty_exit",
+    "value": "写明要执行的检查、预期结果及实际证据位置，并依据实际结果判定通过或失败。"
+  },
+  "origin": {
+    "taskId": "TB-800ed40ad21b",
+    "nodeId": "N5",
+    "cycleId": "a9e1e6eb-c650-4ea2-b9eb-dd99f9ef63f6",
+    "source": ".codex-taskboard/tasks/TB-800ed40ad21b.json",
+    "knowledge": {
+      "id": "verification-exit",
+      "title": "验证节点必须填写完成条件",
+      "source": ".codex-taskboard/knowledge/foundation/verification-exit.md",
+      "digest": "a01f43d6cc63bb7532502fe09e145e90381b816a9ca5b85d95e59da5a7532298",
+      "rule": {
+        "type": "fill_empty_exit",
+        "value": "写明要执行的检查、预期结果及实际证据位置，并依据实际结果判定通过或失败。"
+      }
+    },
+    "checks": [
+      {
+        "phase": "initial",
+        "passed": false,
+        "message": "完成条件为空。"
+      },
+      {
+        "phase": "recheck",
+        "passed": true,
+        "message": "重新检查完成条件。"
+      }
+    ],
+    "changes": [
+      {
+        "nodeId": "N5",
+        "field": "exit",
+        "before": "",
+        "after": "写明要执行的检查、预期结果及实际证据位置，并依据实际结果判定通过或失败。"
+      }
+    ],
+    "finalHash": "8dfe682089ddb18c9b86e479f5e2eba241a8d646114ac3613ccb1346f69df7dc"
+  },
+  "createdAt": "2026-11-27T23:54:51.413Z"
+}

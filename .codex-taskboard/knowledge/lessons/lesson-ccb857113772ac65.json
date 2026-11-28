@@ -1,0 +1,22 @@
+{
+  "id": "lesson-ccb857113772ac65",
+  "title": "紧凑分层画布的布局验收",
+  "excerpt": "适用：任务有多个处理分支，需要在窄侧栏纵向查看不同层级。\n做法：保留唯一入口和出口，中间按层分组，同层并排。跨层分支从左侧绕行，返回核对的反馈线用虚线。\n复验：在 Codex 窄侧栏检查六层七个节点和八条关系，适应窗口后同一画布可见入口、分支、反馈线与出口。",
+  "origin": {
+    "taskId": "TB-800ed40ad21b",
+    "revision": 33,
+    "nodeId": "N4",
+    "source": ".codex-taskboard/tasks/TB-800ed40ad21b.json",
+    "checkpoint": {
+      "nodeId": "N4",
+      "summary": "画布新增节点和 MCP 增量连线已持久化，已验证操作可热加载。",
+      "next": "补充浏览器端冲突草稿恢复回归。",
+      "evidence": [
+        "plugins/codex-taskboard/taskboard.test.mjs",
+        "plugins/codex-taskboard/workflow-sync.mjs"
+      ],
+      "savedAt": "2026-11-27T16:06:46.097Z"
+    }
+  },
+  "createdAt": "2026-11-28T00:04:41.832Z"
+}

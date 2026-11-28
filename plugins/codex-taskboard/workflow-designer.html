@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>任务专属流程 · Codex Taskboard</title>
+  <style>
+    :root { --ink:#1d2938; --muted:#8390a0; --line:#e7ebf0; --blue:#477bea; --blue-soft:#edf4ff; --green:#279a70; --green-soft:#e9f7f0; --purple:#7867da; --purple-soft:#f1eeff; --amber:#c58a2e; --amber-soft:#fff5e5; font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f6f8fb; color:var(--ink); font-size:13px; }
+    button,input,textarea,select { font:inherit; }
+    button { color:inherit; }
+    .top { height:58px; display:flex; align-items:center; gap:15px; padding:0 22px; border-bottom:1px solid var(--line); background:#fff; }
+    .back { display:inline-flex; align-items:center; gap:7px; border:0; background:none; color:#69778a; font-size:10px; text-decoration:none; cursor:pointer; }
+    .back svg { width:15px; height:15px; }
+    .divider { width:1px; height:22px; background:#e7ebf0; }
+    .product { color:#263347; font-size:12px; font-weight:650; }
+    .crumb { color:#929eac; font-size:10px; }
+    .crumb b { color:#5e6b7d; font-weight:570; }
+    .spacer { flex:1; }
+    .flow-state { display:inline-flex; align-items:center; gap:6px; padding:6px 8px; border-radius:6px; background:#eaf7f0; color:#318766; font-size:9px; font-weight:600; }
+    .flow-state i { width:5px; height:5px; border-radius:50%; background:#38ad7b; }
+    .avatar { width:26px; height:26px; display:grid; place-items:center; border-radius:50%; background:#dce9f6; color:#486c8a; font-size:9px; font-weight:700; }
+    .page { max-width:1500px; margin:auto; padding:25px 25px 40px; }
+    .heading { display:flex; align-items:flex-end; gap:20px; margin-bottom:17px; }
+    .heading-copy { flex:1; min-width:0; }
+    .eyebrow { color:#8c98a6; font-size:9px; font-weight:650; letter-spacing:.09em; }
+    h1 { margin:6px 0 0; font-size:21px; font-weight:650; letter-spacing:-.5px; }
+    .sub { margin:6px 0 0; color:#8793a2; font-size:10px; }
+    .actions { display:flex; align-items:center; gap:8px; }
+    .btn { min-height:34px; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:0 11px; border:1px solid #e0e6ed; border-radius:8px; background:#fff; color:#59677a; font-size:10px; font-weight:580; cursor:pointer; white-space:nowrap; }
+    .btn:hover { border-color:#cbd5e0; background:#fbfcfe; }
+    .btn svg { width:14px; height:14px; }
+    .btn-primary { border-color:#477bea; background:#477bea; color:#fff; box-shadow:0 4px 10px #477bea24; }
+    .btn-primary:hover { border-color:#356de4; background:#356de4; }
+    .task-bar { display:flex; align-items:center; gap:11px; padding:11px 14px; border:1px solid #e8edf2; border-radius:9px; background:#fff; }
+    .task-icon { width:30px; height:30px; display:grid; place-items:center; border-radius:8px; background:#eef3ff; color:#547bdd; }
+    .task-icon svg { width:15px; height:15px; }
+    .task-info { min-width:0; flex:1; }
+    .task-info b { display:block; overflow:hidden; color:#354256; font-size:10px; font-weight:620; text-overflow:ellipsis; white-space:nowrap; }
+    .task-info small { display:block; margin-top:4px; overflow:hidden; color:#929dab; font-size:9px; text-overflow:ellipsis; white-space:nowrap; }
+    .task-id { padding:4px 6px; border-radius:5px; background:#f1f4f7; color:#7f8b9a; font-size:9px; }
+    .module-map { margin-top:10px; padding:11px 13px; border:1px solid #e6ebf1; border-radius:9px; background:#fff; box-shadow:0 2px 8px #20365106; }
+    .module-map-head { display:flex; align-items:center; gap:8px; }
+    .module-map-title { color:#354256; font-size:10px; font-weight:640; }
+    .module-map-count { padding:3px 6px; border-radius:5px; background:#f1f4f8; color:#7f8b9a; font-size:8px; }
+    .module-map-note { margin-left:auto; color:#8491a1; font-size:8px; }
+    .module-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+    .module-pill { display:inline-flex; align-items:center; gap:6px; padding:6px 8px; border:1px solid #e8edf2; border-radius:6px; background:#fbfcfe; color:#667487; font-size:8px; }
+    .module-pill i { width:6px; height:6px; border-radius:50%; background:#879bec; }
+    .module-pill:nth-child(2) i { background:#65a98a; }
+    .module-pill:nth-child(3) i { background:#d2a254; }
+    .module-pill em { color:#9aa5b2; font-style:normal; }
+    .module-evolution { display:flex; align-items:center; gap:7px; margin-top:9px; padding-top:8px; border-top:1px solid #f0f2f5; color:#788698; font-size:8px; line-height:1.5; }
+    .module-evolution b { color:#6c60b9; font-weight:620; }
+    .module-evolution .evolution-dot { width:6px; height:6px; border-radius:50%; background:#8c7ade; flex:0 0 auto; }
+    .knowledge-base { margin-top:10px; padding:10px 13px; border:1px solid #dfe9e4; border-radius:9px; background:#f8fcfa; }
+    .knowledge-head { display:flex; align-items:center; gap:8px; color:#354256; font-size:9px; font-weight:640; }
+    .knowledge-status { margin-left:auto; color:#388565; font-size:8px; font-weight:550; }
+    .knowledge-types { display:flex; gap:7px; margin-top:8px; }
+    .knowledge-type { flex:1; padding:7px 9px; border:1px solid #e5eee9; border-radius:6px; background:#fff; color:#526578; font-size:8px; }
+    .knowledge-type b { display:block; margin-bottom:3px; color:#38795f; font-size:9px; }
+    .knowledge-foot { margin-top:7px; color:#87948e; font-size:8px; line-height:1.5; }
+    .knowledge-categories { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-top:8px; }
+    .knowledge-category { min-width:0; padding:7px 8px; border:1px solid #e5eee9; border-radius:6px; background:#fff; color:#738174; font-size:8px; line-height:1.45; }
+    .knowledge-category b { display:block; margin-bottom:3px; color:#3c745e; font-size:9px; }
+    .panel-cycle { margin-top:13px; padding:13px 15px; border:1px solid #e6ebf1; border-radius:10px; background:#fff; }
+    .cycle-head { display:flex; align-items:center; gap:8px; }
+    .cycle-title { color:#344155; font-size:10px; font-weight:640; }
+    .cycle-caption { margin-left:auto; color:#8c98a6; font-size:8px; }
+    .cycle-steps { display:flex; align-items:center; gap:7px; margin-top:10px; }
+    .cycle-step { padding:6px 8px; border:1px solid #e8edf2; border-radius:6px; background:#fbfcfe; color:#657286; font-size:8px; white-space:nowrap; }
+    .cycle-arrow { color:#a7b2bf; font-size:9px; }
+    .panel-cycle summary { cursor:pointer; }
+    .cycle-note { margin:8px 0 0; color:#8995a3; font-size:8px; line-height:1.5; }
+    .graph-empty { position:absolute; top:50%; left:50%; width:360px; transform:translate(-50%,-50%); padding:24px; border:1px dashed #dce4ed; border-radius:12px; background:#fff; color:#7c899a; text-align:center; font-size:10px; line-height:1.8; }
+    .workbench { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:13px; margin-top:13px; align-items:start; }
+    .main-panel,.inspector { border:1px solid #e6ebf1; border-radius:10px; background:#fff; box-shadow:0 2px 8px #20365106; }
+    .panel-head { min-height:53px; display:flex; align-items:center; gap:10px; padding:0 15px; border-bottom:1px solid #edf0f4; }
+    .panel-title { font-size:11px; font-weight:630; }
+    .node-count { padding:4px 6px; border-radius:5px; background:#f1f4f8; color:#7f8b9a; font-size:8px; }
+    .panel-head .spacer { flex:1; }
+    .canvas-zoom { color:#9aa5b2; font-size:9px; }
+    .flow-canvas { position:relative; min-height:525px; height:min(68vh,760px); padding:12px; overflow:auto; background-color:#fbfcfe; background-image:radial-gradient(#dfe5ec 1px,transparent 1px); background-size:18px 18px; }
+    .graph { position:relative; width:1600px; height:1100px; min-height:1100px; margin:0; }
+    .graph:focus { outline:none; }
+    .connections { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+    .connections path { fill:none; stroke:#bdcad9; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+    .connections path.active { stroke:#7d9feb; }
+    .connections path.preview { stroke:#6f8fe1; stroke-dasharray:5 4; stroke-width:2; }
+    .connections marker path { fill:#fff; stroke:#aebdd0; stroke-width:1.2; }
+    .flow-node { position:absolute; z-index:2; width:140px; min-height:94px; padding:10px 10px 8px; border:1px solid #e4e9ef; border-radius:9px; background:#fff; box-shadow:0 3px 8px #2036510a; text-align:left; cursor:grab; user-select:none; transition:border-color .14s ease,box-shadow .14s ease; }
+    .flow-node.dragging { cursor:grabbing; z-index:4; }
+    .flow-node:hover { transform:translateY(-1px); border-color:#cbd7e6; box-shadow:0 6px 12px #20365110; }
+    .flow-node.selected { border:1.5px solid #7297ed; box-shadow:0 0 0 3px #477bea14,0 5px 12px #2036510b; }
+    .flow-node.added { background:#fffdf9; border-color:#e8d5b5; }
+    .flow-node.added.selected { border-color:#d9aa5c; box-shadow:0 0 0 3px #d9aa5c22,0 5px 12px #2036510b; }
+    .flow-node.decision-node { width:120px; min-height:104px; display:grid; place-items:center; padding:0; border:0; background:transparent; box-shadow:none; }
+    .flow-node.decision-node .decision-shape { position:absolute; inset:14px 18px; transform:rotate(45deg); border:1px solid #e3cfaa; border-radius:9px; background:#fff9ed; box-shadow:0 3px 8px #2036510a; }
+    .flow-node.decision-node .decision-text { position:relative; z-index:1; width:90px; color:#86632e; text-align:center; font-size:9px; line-height:1.4; font-weight:620; }
+    .node-row { display:flex; align-items:center; gap:7px; }
+    .node-symbol { min-width:30px; height:23px; display:grid; place-items:center; flex:0 0 auto; padding:0 4px; border-radius:6px; background:#edf3ff; color:#5279d6; font-size:7px; font-weight:700; }
+    .node-symbol svg { width:12px; height:12px; }
+    .node-symbol.purple { background:#f1eeff; color:#7867da; }
+    .node-symbol.green { background:#e8f6ef; color:#31976f; }
+    .node-symbol.amber { background:#fff3df; color:#be832a; }
+    .node-kind { color:#9aa4b1; font-size:8px; }
+    .node-name { margin-top:10px; color:#2f3c4f; font-size:10px; line-height:1.4; font-weight:640; }
+    .node-desc { min-height:24px; margin-top:4px; color:#8c98a7; font-size:8px; line-height:1.5; }
+    .node-foot { margin-top:8px; overflow:hidden; color:#99a4b1; font-size:7px; text-overflow:ellipsis; white-space:nowrap; }
+    .edge-label { position:absolute; z-index:1; padding:3px 6px; border:1px solid #edf0f4; border-radius:5px; background:#fff; color:#788597; font-size:8px; box-shadow:0 1px 3px #20365108; pointer-events:none; }
+    .edge-label { width:max-content; max-width:170px; white-space:normal; overflow-wrap:anywhere; transform:translateX(-50%); }
+    .edge-label.branch { color:#946e32; }
+    .connections path.edge-visible { fill:none; stroke:#bdcad9; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+    .connections path.edge-visible.active { stroke:#7d9feb; }
+    .connections path.edge-visible.selected { stroke:#477bea; stroke-width:2.8; }
+    .connections path.edge-hit { fill:none; stroke:transparent; stroke-width:14; pointer-events:stroke; cursor:pointer; }
+    .edge-actions { position:absolute; z-index:7; display:flex; align-items:center; gap:5px; padding:4px; border:1px solid #dce5f3; border-radius:7px; background:#fff; box-shadow:0 5px 15px #20365118; transform:translate(-50%,-50%); white-space:nowrap; }
+    .edge-actions .btn { min-height:25px; padding:0 7px; border-radius:5px; font-size:8px; }
+    .edge-actions .edge-delete { color:#b74d4d; border-color:#f0dada; }
+    .link-mode { border-color:#86a5ec!important; background:#eef4ff!important; color:#3e70d2!important; }
+    .link-mode-active .flow-node { cursor:crosshair; }
+    .link-port { position:absolute; z-index:5; width:14px; height:14px; padding:0; border:2px solid #6d8fe3; border-radius:50%; background:#fff; opacity:0; transition:opacity .12s ease,transform .12s ease; }
+    .flow-node:hover .link-port,.link-mode-active .link-port { opacity:1; }
+    .link-port:hover { transform:scale(1.2); background:#eaf0ff; }
+    .link-port.top { top:-7px; left:calc(50% - 7px); } .link-port.right { top:calc(50% - 7px); right:-7px; }
+    .link-port.bottom { bottom:-7px; left:calc(50% - 7px); } .link-port.left { top:calc(50% - 7px); left:-7px; }
+    .flow-node.link-source { outline:3px solid #7867da35; }
+    .layer-guides { position:absolute; inset:0; pointer-events:none; }
+    .layer-guide { position:absolute; left:12px; right:12px; height:1px; border-top:1px dashed #e1e7ee; }
+    .layer-guide span { position:absolute; top:-14px; left:0; padding-right:8px; background:#fbfcfe; color:#a2acb8; font-size:8px; }
+    .canvas-legend { flex-wrap:wrap; }
+    .canvas-footer { display:flex; align-items:center; gap:13px; padding:10px 15px; border-top:1px solid #edf0f4; color:#8e99a8; font-size:8px; }
+    .legend { display:inline-flex; align-items:center; gap:5px; }
+    .legend .sample { width:13px; height:9px; border:1px solid #d9e0e8; border-radius:3px; background:#fff; }
+    .legend .sample.custom { border-color:#e0c48e; background:#fffaf1; }
+    .canvas-footer .spacer { flex:1; }
+    .storage { display:flex; align-items:center; gap:5px; color:#8591a0; font-size:8px; }
+    .storage svg { width:12px; height:12px; color:#668c7c; }
+    .inspector { overflow:hidden; }
+    .inspector-head { padding:14px 14px 12px; border-bottom:1px solid #edf0f4; }
+    .inspector-eyebrow { color:#939eab; font-size:8px; font-weight:650; letter-spacing:.08em; }
+    .inspector-title { margin-top:7px; font-size:12px; font-weight:640; }
+    .inspector-kind { display:inline-flex; margin-top:8px; padding:4px 6px; border-radius:5px; background:#f2f4f8; color:#768395; font-size:8px; }
+    .inspector-body { padding:13px 14px 15px; }
+    .field { margin-bottom:11px; }
+    .field label { display:block; margin-bottom:5px; color:#778497; font-size:8px; font-weight:590; }
+    .field input,.field textarea,.field select { width:100%; border:1px solid #e4e9ef; border-radius:6px; background:#fff; color:#354256; outline:none; font-size:9px; }
+    .field input,.field select { height:30px; padding:0 8px; }
+    .field textarea { min-height:58px; padding:8px; line-height:1.55; resize:vertical; }
+    .field input:focus,.field textarea:focus,.field select:focus { border-color:#8cacEE; box-shadow:0 0 0 3px #477bea12; }
+    .source-chip { display:flex; align-items:flex-start; gap:7px; padding:8px; border:1px solid #edf0f4; border-radius:6px; color:#657286; font-size:8px; line-height:1.45; }
+    .source-chip svg { width:12px; height:12px; flex:0 0 auto; color:#826fdb; }
+    .module-source-list { display:grid; gap:5px; margin-top:6px; color:#758295; font-size:8px; line-height:1.45; }
+    .module-source-list span { padding-left:8px; border-left:2px solid #e4e9f0; }
+    .check-row { display:flex; align-items:center; gap:7px; color:#748194; font-size:8px; }
+    .check-row input { accent-color:#477bea; }
+    .inspector-foot { display:flex; gap:7px; padding:11px 14px; border-top:1px solid #edf0f4; background:#fcfdfe; }
+    .inspector-foot .btn { min-height:30px; flex:1; padding:0 7px; font-size:8px; }
+    .inspector-foot .btn-primary { flex:1.2; }
+    .below { display:grid; grid-template-columns:1fr 1fr; gap:13px; margin-top:13px; }
+    .info-panel { padding:13px 15px; border:1px solid #e7ecf1; border-radius:9px; background:#fff; }
+    .info-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+    .info-head strong { font-size:9px; font-weight:640; }
+    .info-head span { margin-left:auto; color:#9aa4b1; font-size:8px; }
+    .info-copy { margin:0; color:#7b8899; font-size:9px; line-height:1.7; }
+    .agent-badge { display:inline-flex; align-items:center; gap:5px; color:#6e61ba; font-size:8px; font-weight:600; }
+    .agent-badge i { width:6px; height:6px; border-radius:50%; background:#8976dc; }
+    .toast { position:fixed; z-index:10; left:50%; bottom:22px; display:flex; align-items:center; gap:8px; padding:10px 14px; border:1px solid #e1e9e5; border-radius:8px; background:#fff; color:#4e675c; box-shadow:0 10px 28px #20365118; font-size:9px; opacity:0; transform:translate(-50%,8px); pointer-events:none; transition:.2s ease; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    @media(max-width:1000px) { .workbench { grid-template-columns:minmax(0,1fr) 270px; } .page { padding-right:15px; padding-left:15px; } }
+    @media(max-width:760px) { .top { padding:0 12px; gap:9px; } .crumb { display:none; } .heading { align-items:flex-start; flex-direction:column; } .actions { width:100%; } .actions .btn { flex:1; } .task-bar { align-items:flex-start; } .task-id { display:none; } .workbench { grid-template-columns:1fr; } .inspector { order:2; } .below { grid-template-columns:1fr; } .flow-canvas { padding-left:10px; padding-right:10px; } .module-map-note,.cycle-caption { margin-left:0; } .cycle-steps { overflow:auto; } .knowledge-categories { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  [hidden] { display: none !important; }
+    .workbench, .main-panel, .inspector { min-width:0; }
+    .workbench { grid-template-columns:minmax(0,1fr) minmax(230px,300px); }
+    .panel-head { flex-wrap:wrap; gap:6px; padding:7px 10px; }
+    .flow-canvas { min-height:260px; height:min(61vh,660px); }
+    .graph { min-height:0; }
+    .canvas-controls { display:flex; gap:4px; align-items:center; }
+    .canvas-controls button { min-width:27px; justify-content:center; padding:3px 6px; }
+    .canvas-controls output { min-width:34px; text-align:center; color:#51657f; }
+    .flow-node { font-family:inherit; overflow-wrap:anywhere; }
+    .flow-node:hover { transform:none; }
+    .node-name { font-size:12px; }
+    .node-instruction { margin-top:5px; color:#566883; font-size:9px; line-height:1.45; white-space:pre-wrap; }
+    .node-desc,.node-foot,.node-kind { font-size:9px; }
+    .node-foot { white-space:normal; }
+    .page > [role="status"] { margin:5px 0; font-size:11px; }
+    .graph.layered { margin-inline:auto; }
+    .graph.layered .flow-node { cursor:pointer; padding:6px 8px; }
+    .layered .flow-node:not(.expanded-card) :is(.node-desc,.node-instruction,.node-foot) { display:none; }
+    .layered .node-symbol { min-width:23px; height:15px; }
+    .layered .node-row { gap:5px; }
+    .layered .flow-node.expanded-card { overflow:visible; }
+    .layered .node-name { margin-top:4px; line-height:1.2; font-size:11px; }
+    .layered .boundary { background:#eef4ff; border-color:#9bb5e8; }
+    .layered .layer-guide { left:6px; right:6px; }
+    .layered .layer-guide span { top:5px; left:0; color:#586a85; font-size:10px; }
+    .connections path.edge-visible.feedback { stroke:#9d6634; stroke-dasharray:4 3; }
+    .connections path.edge-visible.feedback.selected { stroke:#477bea; }
+    @media(max-width:760px) { .workbench { grid-template-columns:minmax(0,1fr); } }
+    .resize-grip { position:absolute; right:0; bottom:0; display:block; width:19px; height:19px; cursor:nwse-resize; touch-action:none; z-index:3; }
+    .resize-grip:hover { background:#e8effc; border-radius:4px; }
+    .resize-grip::after { content:''; position:absolute; inset:4px; border-right:2px solid #7087ae; border-bottom:2px solid #7087ae; }
+    .size-fields { display:flex; gap:8px; }
+    .size-fields .field { flex:1; min-width:0; }
+    .repair-panel { margin-top:10px; border:1px solid #d7e1f3; border-radius:10px; background:white; }
+    .repair-panel summary { padding:10px 12px; font-weight:650; cursor:pointer; }
+    .experience-form { display:grid; gap:8px; margin-top:8px; }
+    .experience-form textarea { min-height:55px; }
+    .repair-content { padding:0 12px 12px; display:grid; gap:8px; }
+    .repair-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .repair-controls select { min-width:0; max-width:100%; padding:6px; border:1px solid #c4d0e2; border-radius:6px; }
+    #repairStatus,#repairRecord { margin:0; overflow-wrap:anywhere; }
+    #repairRecord { display:grid; gap:4px; }
+    @media(max-width:950px) { .workbench { grid-template-columns:minmax(0,1fr); } }
+    @media(max-width:500px) {
+      main { padding-left:8px; padding-right:8px; }
+      .panel-head .spacer { display:none; }
+      .canvas-controls { margin-right:auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>返回三栏看板</a>
+    <span class="divider"></span><span class="product">Taskboard</span><span class="crumb">LaTaleS4 服务端　›　TB-098　›　<b>任务流程画布</b></span><span class="spacer"></span><span class="flow-state"><i></i>任务专属流程草稿</span><span class="avatar">XY</span>
+  </header>
+  <main class="page">
+    <div class="heading">
+      <div class="heading-copy"><div class="eyebrow">TASK REPAIR LOGIC</div><h1>修复服务端属性容器适配</h1><p class="sub">入口与出口各占一层。中间可以并排放置节点，建立跨层分支和反馈连线。</p></div>
+      <div class="actions">
+        <button class="btn" id="templateBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg>从模块流程起步</button>
+        <button class="btn" id="shareCandidateBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 14v5h14v-5"/></svg>沉淀模块经验</button>
+        <button class="btn btn-primary" id="saveBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>保存任务流程</button>
+      </div>
+    </div>
+    <div class="task-bar"><span class="task-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14v15H5zM8 8h8M8 11h8M8 14h5"/></svg></span><div class="task-info"><b>客户端属性协议与服务端容器结构不一致，需要适配服务端输出并保持客户端兼容。</b><small>项目 LaTaleS4 服务端 · 画布只呈现本次修复逻辑链，面板总循环由任务系统管理</small></div><span class="task-id" id="taskId">TB-098</span></div>
+
+    <section class="module-map" aria-label="本任务检索到的模块档案">
+      <div class="module-map-head"><span class="module-map-title">本任务的模块档案</span><span class="module-map-count">检索并组合 3 个模块</span><span class="module-map-note">来源可追溯 · 模块独立演进</span></div>
+      <div class="module-pills"><span class="module-pill"><i></i>客户端协议 <em>流程 v2.3 · 4 条验证记录</em></span><span class="module-pill"><i></i>服务端属性解析 <em>流程 v1.8 · 6 条验证记录</em></span><span class="module-pill"><i></i>服务端属性容器 <em>流程 v1.2 · 2 条验证记录</em></span></div>
+      <div class="module-evolution"><i class="evolution-dot"></i><span><b>检索与增量</b>：上下文 Agent 找到相关接口和历史证据；修复 Agent 发现容器边界差异后，在当前逻辑链补入对应函数节点，验收后再由档案 Agent 去重沉淀。</span></div>
+    </section>
+
+    <details class="panel-cycle" aria-label="任务面板的后台循环">
+      <summary class="cycle-head"><span class="cycle-title">面板级任务循环</span><span class="cycle-caption">全局任务管理 · 不属于下方修复链</span></summary>
+      <div class="cycle-steps"><span class="cycle-step">待处理 / 处理中 / 等待确认</span><span class="cycle-arrow">→</span><span class="cycle-step">上下文与资料检索 Agent</span><span class="cycle-arrow">→</span><span class="cycle-step">修复 Agent 执行局部逻辑</span><span class="cycle-arrow">→</span><span class="cycle-step">上下文压缩 Agent 维护摘要</span><span class="cycle-arrow">→</span><span class="cycle-step">档案 Agent 去重与归档</span><span class="cycle-arrow">↺</span><span class="cycle-step">任务更新 / 恢复</span></div>
+      <p class="cycle-note">总循环负责任务状态、资料增量检索、上下文压缩与续接、经验归档。压缩和检索 Agent 管理执行上下文及来源档案；下面的画布只描述一次修复里实际相关代码对象之间的逻辑关系。</p>
+    </details>
+    <section class="knowledge-base" aria-label="项目全局知识库">
+      <div class="knowledge-head"><span>项目全局知识库</span><span class="knowledge-status">增量检索完成 · 3 份资料命中</span></div>
+      <div class="knowledge-categories"><div class="knowledge-category"><b>基础知识</b>架构、术语、规则</div><div class="knowledge-category"><b>工具知识</b>工具用法与限制</div><div class="knowledge-category"><b>技能索引</b>具体技能文档入口</div><div class="knowledge-category"><b>实验索引</b>实验记录与结论</div><div class="knowledge-category"><b>实际操作</b>逻辑链修复与验证</div></div>
+      <div class="knowledge-foot">各类文档均可标记技术型/参考型、模块、来源和验证状态。技能与实验保留原文位置并增量更新索引；文档管理 Agent 整理工作记录，供项目全局检索。</div>
+    </section>
+
+    <details id="repairPanel" class="repair-panel" hidden>
+      <summary>认证知识修复循环</summary>
+      <div class="repair-content">
+        <div class="repair-controls">
+          <label for="repairKnowledge">认证规则</label><select id="repairKnowledge"></select>
+          <button class="btn btn-primary" id="runRepair" type="button">检查、修订并复验所选节点</button>
+        </div>
+        <p id="repairStatus" role="status"></p>
+        <ol id="repairRecord"></ol>
+        <div class="repair-controls" id="lessonControls" hidden>
+          <button class="btn" id="archiveRepair" type="button" hidden>重试经验归档</button>
+          <button class="btn" id="certifyRepair" type="button" hidden>认证这条经验</button>
+        </div>
+        <details>
+          <summary>归档任务经验</summary>
+          <form id="experienceForm" class="experience-form">
+            <p id="experienceEvidence" class="cycle-note"></p>
+            <label class="field">经验标题<input name="title" maxlength="160" required></label>
+            <label class="field">适用条件<textarea name="applicability" maxlength="10000" required></textarea></label>
+            <label class="field">处理方法<textarea name="method" maxlength="10000" required></textarea></label>
+            <label class="field">复验结果<textarea name="verification" maxlength="10000" required></textarea></label>
+            <button class="btn" type="submit">保存为待认证经验</button>
+          </form>
+        </details>
+      </div>
+    </details>
+    <section class="workbench">
+      <section class="main-panel" aria-labelledby="canvasTitle">
+        <div class="panel-head"><span class="panel-title" id="canvasTitle">本任务修复逻辑图</span><span class="node-count" id="nodeCount">8 个逻辑对象 · 可自由分层</span><span class="spacer"></span><div class="canvas-controls" aria-label="画布缩放"><button class="btn" id="zoomOut" type="button" aria-label="缩小画布">−</button><output id="zoomValue" aria-label="缩放比例">100%</output><button class="btn" id="zoomIn" type="button" aria-label="放大画布">+</button><button class="btn" id="zoomFit" type="button">适应窗口</button><button class="btn" id="zoomReset" type="button">100%</button></div><button class="btn" id="connectBtn" type="button" style="min-height:28px;padding:0 8px;font-size:8px">连接模式</button><button class="btn" id="addNodeBtn" type="button" style="min-height:28px;padding:0 8px;font-size:8px"><span style="font-size:14px;line-height:10px">+</span>新增节点</button><button class="btn" id="agentNodeBtn" type="button" style="min-height:28px;padding:0 8px;font-size:8px">✦ 新增待验证节点</button></div>
+        <div class="flow-canvas" id="flowCanvas"><div class="graph" id="graph" tabindex="-1" role="list" aria-label="从上到下分层、支持跨层连线的任务修复逻辑图"></div></div>
+        <div class="canvas-footer"><span class="legend"><i class="sample"></i>模块档案已有逻辑对象</span><span class="legend"><i class="sample custom"></i>本任务新增对象</span><span class="spacer"></span><span class="storage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM8 5v5h8V5M8 19v-6h8v6"/></svg><span id="storagePath">保存位置：.codex-taskboard/tasks/TB-098/workflow.json</span></span></div>
+      </section>
+
+      <aside class="inspector" aria-label="流程节点属性">
+        <div class="inspector-head"><div class="inspector-eyebrow">所选流程节点</div><div class="inspector-title" id="inspectorTitle">N5 · 容器适配</div><span class="inspector-kind" id="inspectorKind">本任务新增 · 服务端修复</span></div>
+        <div class="inspector-body">
+          <div class="field"><label for="nodeNameInput">节点名称</label><input id="nodeNameInput" maxlength="160" value="容器适配"></div>
+          <div class="field"><label for="nodeInstruction">Agent 处理指引</label><textarea id="nodeInstruction">依据客户端字段定义，将服务端属性结果映射到目标容器结构。保留属性顺序与类型，不改变客户端协议。</textarea></div>
+          <div class="field"><label for="nodeExit">完成条件</label><input id="nodeExit" value="服务端容器结构与客户端字段定义逐项对应"></div>
+          <div class="field"><label for="nodeModule">所属功能模块</label><input id="nodeModule" maxlength="10000" placeholder="涉及的模块"></div>
+          <div class="field"><label>检索到的资料与历史验证</label><div class="source-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h10.5A2.5 2.5 0 0 1 18 7v13H7a2 2 0 0 1-2-2z"/><path d="M8 8h6M8 11h7"/></svg><span id="nodeSourceSummary">客户端字段定义 · 服务端容器结构 · 已验证属性链记录</span></div><div class="module-source-list" id="moduleSourceList"><span>模块记录：属性容器映射表 · v1.2</span><span>历史任务：TB-077 已验证属性链 · 通过</span></div></div>
+          <div class="field" id="nodeLayerField" hidden><label for="nodeLayer">节点层级</label><input id="nodeLayer" type="number" min="1" max="299" step="1"></div>
+          <div class="size-fields"><div class="field"><label for="nodeWidth">卡片宽度</label><input id="nodeWidth" type="number" min="120" max="700" step="1"></div><div class="field"><label for="nodeHeight">卡片最小高度</label><input id="nodeHeight" type="number" min="48" max="600" step="1"></div></div>
+          <div class="field"><label for="nodeEvidence">证据来源</label><input id="nodeEvidence" maxlength="10000" placeholder="源码路径、文档章节或验证记录"></div>
+        </div>
+        <div class="inspector-foot"><button class="btn" id="deleteNodeBtn" type="button">删除节点</button><button class="btn btn-primary" id="updateNodeBtn" type="button">更新节点</button></div>
+      </aside>
+    </section>
+
+    <section class="below">
+      <div class="info-panel"><div class="info-head"><strong>模块流程如何复用</strong><span>任务快照 v3</span></div><p class="info-copy">当前任务只组合协议、属性解析和容器三个模块的子流程。执行中的新增节点属于本任务；模块档案保留原版本，后续由档案 Agent 去重后提出最小增量更新。</p></div>
+      <div class="info-panel"><div class="info-head"><span class="agent-badge"><i></i>模块档案 Agent</span><span>持续整理</span></div><p class="info-copy">每次执行结论都关联功能模块、源码位置和验证记录。新任务优先复用已验证步骤；只有遇到新差异时才扩展流程，历史任务与其他模块不会被改写。</p></div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span>✓</span><span id="toastText"></span></div>
+  <script>
+    const defaultNodes = [
+      {id:'N1',symbol:'协议',name:'客户端属性协议',kind:'协议',module:'客户端协议',desc:'字段顺序 · 类型 · 版本',source:'协议文件及版本由项目档案检索',instruction:'确认客户端实际发送的属性字段、顺序、数据类型和协议版本。',exit:'协议事实和来源已核对',tone:'blue',x:655,y:35},
+      {id:'N2',symbol:'函数',name:'客户端属性序列化函数',kind:'函数 / 调用点',module:'客户端协议',desc:'客户端写出属性字段链',source:'实际函数符号与调用关系由检索定位',instruction:'从检索到的客户端序列化函数追踪字段写入顺序和数据变换。',exit:'序列化输出与协议定义一致',tone:'purple',x:360,y:215},
+      {id:'N3',symbol:'函数',name:'服务端协议接收函数',kind:'函数 / 调用点',module:'服务端属性解析',desc:'服务端接收入口',source:'入口函数及下游调用由档案检索',instruction:'定位服务端处理该协议包的接收函数，并沿调用关系追踪解析路径。',exit:'接收入口及下游调用点已确认',tone:'blue',x:805,y:215},
+      {id:'N4',symbol:'地址',name:'服务端字段解析对象',kind:'函数 / 地址',module:'服务端属性解析',desc:'字段读取偏移与映射',source:'函数名或地址由本任务检索填充',instruction:'检查字段读取偏移、类型转换和目标字段映射；使用当前任务检索到的实际符号或地址。',exit:'字段读取位置与偏移有代码证据',tone:'purple',x:805,y:390},
+      {id:'N5',symbol:'条件',name:'差异实际落点？',kind:'条件 / 数据结构',module:'服务端属性解析',desc:'根据证据选择修复对象',source:'由协议对照和调用链证据推导',instruction:'字段顺序或类型不一致时进入映射路径；服务端容器结构不兼容时进入容器适配路径。',exit:'分支选择与证据一致',tone:'amber',x:815,y:565,decision:true},
+      {id:'N6',symbol:'函数',name:'服务端字段映射对象',kind:'函数 / 模块',module:'服务端属性解析',desc:'字段映射或类型转换',source:'实际符号、地址或源码位置由检索确定',instruction:'仅当字段映射差异被源码或样本证实时，修改对应服务端映射逻辑。',exit:'服务端映射与客户端字段约定一致',tone:'blue',x:410,y:745},
+      {id:'N7',symbol:'模块',name:'服务端属性容器写入对象',kind:'函数 / 模块',module:'服务端属性容器',desc:'适配服务端目标容器',source:'具体写入函数或模块由检索确定',instruction:'将解析后的属性写入客户端能够读取的容器结构，保留字段顺序、类型和协议兼容性。',exit:'服务端容器输出与客户端属性链对应',tone:'amber',added:true,x:1030,y:745},
+      {id:'N8',symbol:'要求',name:'客户端属性读取断言',kind:'要求 / 测试',module:'跨模块验证',desc:'核对最终字段与边界值',source:'任务验收条件及匹配的回归记录',instruction:'验证客户端按原协议读取服务端输出；覆盖单属性、组合属性、空值和边界值。',exit:'对应字段和兼容性断言通过',tone:'green',x:720,y:925}
+    ];
+    const defaultEdges = [
+      {from:'N1',to:'N2',mode:'forward'},
+      {from:'N2',to:'N3',mode:'forward'},
+      {from:'N3',to:'N4',mode:'forward'},
+      {from:'N4',to:'N5',mode:'forward'},
+      {from:'N5',to:'N6',mode:'forward',label:'字段映射差异'},
+      {from:'N5',to:'N7',mode:'forward',label:'容器结构差异'},
+      {from:'N6',to:'N8',mode:'forward'},
+      {from:'N7',to:'N8',mode:'forward'}
+    ];
+    let flowEdges = defaultEdges.map(edge=>({...edge}));
+    const genericNodes = [
+      {id:'N1',symbol:'协议',name:'目标接口 / 协议',kind:'协议 / 数据结构',module:'本任务模块',source:'由上下文 Agent 按任务检索',desc:'名称与版本来自项目资料',instruction:'读取本任务涉及的实际接口、协议或数据结构定义。',exit:'约定及来源已确认',tone:'blue',x:560,y:45},
+      {id:'N2',symbol:'函数',name:'相关函数 / 调用点',kind:'函数 / 地址',module:'本任务模块',source:'从符号索引、调用图或源码定位',desc:'不预设固定函数名',instruction:'沿真实调用关系定位任务相关函数、地址或模块对象，并记录来源。',exit:'代码对象及上下游关系已定位',tone:'purple',x:560,y:235},
+      {id:'N3',symbol:'字段',name:'数据变换 / 写入位置',kind:'函数 / 字段',module:'本任务模块',source:'按数据流与历史档案检索',desc:'表示实际逻辑对象',instruction:'追踪字段如何读取、转换、映射或写入；只保留与本修复有关的对象。',exit:'目标逻辑和数据变化有证据',tone:'blue',x:560,y:425},
+      {id:'N4',symbol:'要求',name:'任务验收要求',kind:'要求 / 测试',module:'本任务验证',source:'任务目标及匹配的模块测试',desc:'按本次要求验证',instruction:'验证本任务指定的行为、兼容性和边界条件。',exit:'相关验收断言通过',tone:'green',x:560,y:615}
+    ];
+    let flowNodes = defaultNodes.map(node => ({...node}));
+    const moduleInfo = Object.assign(Object.create(null), {
+      '任务编排': ['项目共享规则 · 当前任务验收条件'],
+      '客户端协议': ['客户端字段定义 · protocol/attribute.schema', '历史验证：TB-077 协议字段顺序通过'],
+      '服务端属性解析': ['服务端解析入口 · Server/AttributeParser', '历史记录：属性字段映射 v1.8'],
+      '服务端属性容器': ['模块记录：属性容器映射表 · v1.2', '历史任务：TB-077 已验证属性链 · 通过'],
+      '跨模块验证': ['客户端字段定义 · 服务端输出样本', '回归记录：单属性 / 组合属性 / 边界值'],
+      '任务档案': ['任务事件与代码差异', '相似任务与重复项检索']
+    });
+    let selectedId = 'N5';
+    let selectedEdgeKey = null, selectedEdgeAnchor = null;
+    let toastTimer;
+    const graph = document.getElementById('graph');
+    let linkSourceId=null, linkSourceSide='right', dragState=null, wireState=null;
+    const geometry = new Map();
+    const positions = new Map();
+    let layered = false;
+    const nodePosition = node => positions.get(node.id) ?? node;
+    const defaultWidth = node => node.decision ? 120 : layered ? 132 : 160;
+    const defaultHeight = node => layered ? 48 : node.decision ? 104 : 108;
+    const workflowSnapshot = () => ({nodes:flowNodes,edges:flowEdges,...(layered ? {layout:'layered'} : {})});
+    function layerRows() {
+      const middle = new Map();
+      for (const node of flowNodes) {
+        if (node.role) continue;
+        if (!middle.has(node.layer)) middle.set(node.layer,[]);
+        middle.get(node.layer).push(node);
+      }
+      return [
+        {label:'入口',nodes:flowNodes.filter(node=>node.role==='entry')},
+        ...Array.from(middle,([layer,nodes])=>({label:`中间 ${layer}`,nodes,layer})).sort((a,b)=>a.layer-b.layer),
+        {label:'出口',nodes:flowNodes.filter(node=>node.role==='exit')},
+      ].filter(row=>row.nodes.length);
+    }
+    // Layer coordinates are derived from measured cards. Graph edits never need to persist pixel positions.
+    function layoutLayers(rows) {
+      const cardGap = 20;
+      const rowWidth = row => row.nodes.reduce((width,node)=>width+nodeSize(node).width,0)+(row.nodes.length-1)*cardGap;
+      const innerWidth = Math.max(230,...rows.map(rowWidth));
+      const gutter = 60;
+      let y = 12;
+      rows.forEach((row,index)=>{
+        row.y = y;
+        const height = Math.max(...row.nodes.map(node=>nodeSize(node).height));
+        row.bottom = y + height;
+        let x = gutter+(innerWidth-rowWidth(row))/2;
+        for (const node of row.nodes) {
+          const size = nodeSize(node);
+          const position = {x,y:y+(height-size.height)/2,row:index,rowTop:row.y,rowBottom:row.bottom};
+          positions.set(node.id,position);
+          Object.assign(geometry.get(node.id).style,{left:`${position.x}px`,top:`${position.y}px`});
+          x += size.width+cardGap;
+        }
+        y += height+25;
+      });
+      return {width:innerWidth+2*gutter,height:Math.max(100,y-13)};
+    }
+    let zoom = 1;
+    let resizing = null;
+    const canvasElement = document.getElementById('flowCanvas');
+    function nodeSize(node) {
+      const element = geometry.get(node.id);
+      return {width:element?.offsetWidth || node.width || defaultWidth(node),
+              height:element?.offsetHeight || node.height || defaultHeight(node)};
+    }
+    function nodeCenter(node) {
+      const {width,height} = nodeSize(node);
+      const {x,y} = nodePosition(node);
+      return {x:x+width/2, y:y+height/2};
+    }
+    function setZoom(value, keepCenter = true) {
+      const before = zoom;
+      const x = (canvasElement.scrollLeft + canvasElement.clientWidth/2) / before;
+      const y = (canvasElement.scrollTop + canvasElement.clientHeight/2) / before;
+      zoom = Math.max(.15,Math.min(2,Math.round(value * 100)/100));
+      graph.style.zoom = String(zoom);
+      document.getElementById('zoomValue').textContent = Math.round(zoom*100)+'%';
+      if (keepCenter) {
+        canvasElement.scrollLeft = x*zoom - canvasElement.clientWidth/2;
+        canvasElement.scrollTop = y*zoom - canvasElement.clientHeight/2;
+      }
+      if(selectedEdgeKey) positionEdgeActions();
+    }
+    function fitGraph() {
+      if (!flowNodes.length) { setZoom(1,false); return; }
+      if (layered) {
+        const fitted = Math.min(1,(canvasElement.clientWidth-26)/graph.offsetWidth,(canvasElement.clientHeight-26)/graph.offsetHeight);
+        setZoom(Math.floor(fitted*100)/100,false);
+        canvasElement.scrollTop = canvasElement.scrollLeft = 0;
+        return;
+      }
+      const left = Math.min(...flowNodes.map(node=>node.x));
+      const top = Math.min(...flowNodes.map(node=>node.y));
+      const right = Math.max(...flowNodes.map(node=>node.x+nodeSize(node).width));
+      const bottom = Math.max(...flowNodes.map(node=>node.y+nodeSize(node).height));
+      const fitted = Math.min(1,(canvasElement.clientWidth-34)/(right-left),(canvasElement.clientHeight-34)/(bottom-top));
+      setZoom(fitted,false);
+      canvasElement.scrollLeft = Math.max(0,left*zoom-8);
+      canvasElement.scrollTop = Math.max(0,top*zoom-8);
+    }
+    document.getElementById('zoomOut').addEventListener('click',()=>setZoom(zoom/1.2));
+    document.getElementById('zoomIn').addEventListener('click',()=>setZoom(zoom*1.2));
+    document.getElementById('zoomFit').addEventListener('click',fitGraph);
+    document.getElementById('zoomReset').addEventListener('click',()=>setZoom(1));
+    canvasElement.addEventListener('wheel',event=>{
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      setZoom(zoom*(event.deltaY < 0 ? 1.15 : 1/1.15));
+    },{passive:false});
+    function isFeedback(edge) {
+      const first = positions.get(edge.from);
+      const last = positions.get(edge.to);
+      if (!first || !last || edge.mode==='undirected') return false;
+      return edge.mode==='both' || (edge.mode==='reverse' ? last.row>first.row : first.row>last.row);
+    }
+    function edgePath(edge){
+      const a=flowNodes.find(node=>node.id===edge.from),b=flowNodes.find(node=>node.id===edge.to); if(!a||!b)return '';
+      const ac=nodeCenter(a),bc=nodeCenter(b),dx=bc.x-ac.x,dy=bc.y-ac.y;
+      if (layered && positions.has(a.id) && positions.has(b.id)) {
+        const start = nodePosition(a), end = nodePosition(b);
+        const down = start.row < end.row;
+        const first = nodeSize(a), last = nodeSize(b);
+        if (start.row===end.row) {
+          const laneY = start.rowTop-8;
+          return `M${ac.x} ${start.y} V${laneY} H${bc.x} V${end.y}`;
+        }
+        if (Math.abs(start.row-end.row)>1 || isFeedback(edge)) {
+          const right = isFeedback(edge) || edge.mode==='undirected';
+          const lane = right ? graph.offsetWidth-12 : 42;
+          const startY = down ? start.y+first.height : start.y;
+          const endY = down ? end.y : end.y+last.height;
+          const firstTurn = down ? start.rowBottom+8 : start.rowTop-8;
+          const lastTurn = down ? end.rowTop-8 : end.rowBottom+8;
+          return `M${ac.x} ${startY} V${firstTurn} H${lane} V${lastTurn} H${bc.x} V${endY}`;
+        }
+        const startY = down ? start.y+first.height : start.y;
+        const endY = down ? end.y : end.y+last.height;
+        const middle = (startY+endY)/2;
+        return `M${ac.x} ${startY} C${ac.x} ${middle},${bc.x} ${middle},${bc.x} ${endY}`;
+      }
+      const anchor=(node,point,other)=>{const c=nodeCenter(node),vx=other.x-c.x,vy=other.y-c.y,w=nodeSize(node).width,h=nodeSize(node).height,k=1/Math.max(Math.abs(vx)/(w/2),Math.abs(vy)/(h/2),.001);return {x:c.x+vx*k,y:c.y+vy*k};};
+      const p=anchor(a,ac,bc),q=anchor(b,bc,ac);
+      const bend=Math.max(42,Math.min(130,Math.hypot(dx,dy)*.28));
+      return `M${p.x} ${p.y} C${p.x+Math.sign(dx||1)*bend} ${p.y+dy*.12},${q.x-Math.sign(dx||1)*bend} ${q.y-dy*.12},${q.x} ${q.y}`;
+    }
+    function cancelConnection(){
+      const pointerId=wireState?.pointerId;wireState=null;linkSourceId=null;
+      if(pointerId!==undefined&&graph.hasPointerCapture(pointerId))graph.releasePointerCapture(pointerId);
+      document.body.classList.remove('link-mode-active');document.getElementById('connectBtn').classList.remove('link-mode');
+      graph.querySelector('.preview')?.remove();
+    }
+    function beginWire(node,side,event){event.preventDefault();event.stopPropagation();selectedEdgeKey=null;graph.querySelector('.edge-actions')?.remove();graph.querySelector('.edge-visible.selected')?.classList.remove('selected');wireState={from:node.id,side,pointerId:event.pointerId};linkSourceId=node.id;document.body.classList.add('link-mode-active');graph.setPointerCapture(event.pointerId);updateWire(event);}
+    function updateWire(event){if(!wireState)return;const box=graph.getBoundingClientRect();const x=(event.clientX-box.left)/zoom,y=(event.clientY-box.top)/zoom;const svg=graph.querySelector('.connections');let preview=svg.querySelector('.preview');if(!preview){preview=document.createElementNS('http://www.w3.org/2000/svg','path');preview.setAttribute('class','preview');svg.append(preview);}const source=flowNodes.find(node=>node.id===wireState.from);const p=nodeCenter(source);preview.setAttribute('d',`M${p.x} ${p.y} C${p.x+70} ${p.y},${x-70} ${y},${x} ${y}`);}
+    function finishWire(event){if(!wireState)return;const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('.flow-node');const sourceId=wireState.from;cancelConnection();if(target&&target.dataset.nodeId!==sourceId){connectNodes(sourceId,target.dataset.nodeId,'forward');showToast('已建立单向关系；点击连线可修改或删除');}else {render();showToast('将连线拖到目标节点上即可建立关系');}}
+    graph.addEventListener('pointermove',updateWire);graph.addEventListener('pointerup',finishWire);graph.addEventListener('pointercancel',()=>{dragState=null;cancelConnection();render();});
+    function edgeKey(edge){return edge.from+'::'+edge.to;}
+    function selectEdge(edge,event){
+      cancelConnection();selectedEdgeKey=edgeKey(edge);
+      const rect=graph.getBoundingClientRect();
+      selectedEdgeAnchor=event?.type==='click'&&event.detail!==0?{x:(event.clientX-rect.left)/zoom,y:(event.clientY-rect.top)/zoom}:null;
+      render();graph.focus({preventScroll:true});showToast('已选中连接，可点线旁的删除按钮或按 Delete 删除');
+    }
+    function connectNodes(from,to,mode='forward',label='') {
+      if(from===to){showToast('不能将节点连接到自身');return;}
+      const existing=flowEdges.find(edge=>(edge.from===from&&edge.to===to)||(edge.from===to&&edge.to===from));
+      if(existing){existing.from=from;existing.to=to;existing.mode=mode;existing.label=label||existing.label;}
+      else flowEdges.push({from,to,mode,label});
+      selectedEdgeKey=edgeKey(existing||flowEdges[flowEdges.length-1]);
+      selectedEdgeAnchor=null;render();persistWorkflow();graph.focus({preventScroll:true});
+    }
+    function showToast(message) { document.getElementById('toastText').textContent=message; document.getElementById('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>document.getElementById('toast').classList.remove('show'),2300); }
+    function selectNode(id) {
+      selectedEdgeKey=null;
+      if(linkSourceId){
+        if(id===linkSourceId){linkSourceId=null;document.body.classList.remove('link-mode-active');document.getElementById('connectBtn').classList.remove('link-mode');showToast('已取消连接');render();return;}
+        connectNodes(linkSourceId,id,'forward');
+        linkSourceId=null; document.body.classList.remove('link-mode-active'); document.getElementById('connectBtn').classList.remove('link-mode');
+      }
+      const node=flowNodes.find(item=>item.id===id); if(!node)return; selectedId=id;
+      document.getElementById('inspectorTitle').textContent=node.id+' · '+node.name;
+      document.getElementById('inspectorKind').textContent=(node.added?'本任务新增 · ':'')+node.kind;
+      document.getElementById('nodeNameInput').disabled=Boolean(node.decision);
+      document.getElementById('nodeNameInput').value=node.name;
+      document.getElementById('nodeInstruction').value=node.instruction||'';
+      document.getElementById('nodeExit').value=node.exit||''; const sourceField=document.getElementById('nodeEvidence'); if(sourceField)sourceField.value=node.source||'';
+      const nodeModule=node.module||'任务编排';
+      document.getElementById('nodeModule').value=nodeModule;
+      const layerInput = document.getElementById('nodeLayer');
+      document.getElementById('nodeLayerField').hidden = !layered || Boolean(node.role);
+      layerInput.value = node.layer ?? '';
+      document.getElementById('deleteNodeBtn').disabled = Boolean(node.role);
+      const widthInput=document.getElementById('nodeWidth'),heightInput=document.getElementById('nodeHeight');
+      if(widthInput) { widthInput.value=node.width || defaultWidth(node); widthInput.disabled=Boolean(node.decision); }
+      if(heightInput) { heightInput.value=node.height || defaultHeight(node); heightInput.disabled=Boolean(node.decision); }
+      const sources=node.source?[node.source]:['请记录证据路径或来源'];
+      document.getElementById('nodeSourceSummary').textContent=sources.join(' · ');
+      document.getElementById('moduleSourceList').innerHTML='';
+      render();
+    }
+    function render() {
+      positions.clear();
+      graph.classList.toggle('layered',layered);
+      let width=Math.max(360,...flowNodes.map(node=>node.x+nodeSize(node).width+30));
+      let height=Math.max(300,...flowNodes.map(node=>node.y+nodeSize(node).height+30));
+      geometry.clear();
+      graph.innerHTML='';
+      graph.style.width=width+'px'; graph.style.height=height+'px';
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('class','connections'); svg.setAttribute('viewBox',`0 0 ${width} ${height}`); svg.style.width=width+'px'; svg.style.height=height+'px';
+      svg.style.pointerEvents='auto';svg.innerHTML='<defs><marker id="flowArrow" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto-start-reverse"><path d="M0 0 L7 3.5 L0 7"></path></marker></defs>';
+      const guides = document.createElement('div');
+      guides.className = 'layer-guides';
+      graph.append(guides);
+      flowEdges.forEach((edge,index)=>{
+        const key=edgeKey(edge);
+        const path=document.createElementNS('http://www.w3.org/2000/svg','path'); path.setAttribute('d',edgePath(edge)); path.setAttribute('class','edge-visible'+(edge.active?' active':'')+(key===selectedEdgeKey?' selected':'')); path.dataset.edgeIndex=String(index); if(edge.mode==='forward'||edge.mode==='both')path.setAttribute('marker-end','url(#flowArrow)'); if(edge.mode==='reverse'||edge.mode==='both')path.setAttribute('marker-start','url(#flowArrow)'); svg.append(path);
+        const hit=document.createElementNS('http://www.w3.org/2000/svg','path'); hit.setAttribute('d',edgePath(edge)); hit.setAttribute('class','edge-hit'); hit.dataset.edgeKey=key; hit.setAttribute('role','button'); hit.setAttribute('tabindex','0'); hit.setAttribute('aria-label',`${edge.from} 到 ${edge.to}，点击选择连接`);hit.setAttribute('aria-pressed',String(key===selectedEdgeKey));hit.addEventListener('click',event=>{event.stopPropagation();selectEdge(edge,event);});hit.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();selectEdge(edge,event);}}); svg.append(hit);
+        if(edge.label){const a=nodeCenter(flowNodes.find(node=>node.id===edge.from)),b=nodeCenter(flowNodes.find(node=>node.id===edge.to));const label=document.createElement('span');label.className='edge-label';label.dataset.edgeLabelIndex=String(index);label.textContent=edge.label;label.style.left=((a.x+b.x)/2-35)+'px';label.style.top=((a.y+b.y)/2-12)+'px';graph.append(label);}
+      });
+      graph.prepend(svg);
+      flowNodes.forEach(node=>{
+        const card=document.createElement('button'); card.type='button'; card.dataset.nodeId=node.id; card.className='flow-node'+(node.id===selectedId?' selected':'')+(node.added?' added':'')+(node.decision?' decision-node':'')+(linkSourceId===node.id?' link-source':''); card.style.left=node.x+'px'; card.style.top=node.y+'px'; card.setAttribute('role','listitem'); card.setAttribute('aria-pressed',node.id===selectedId?'true':'false');
+        card.style.width=(node.width || defaultWidth(node))+'px';
+        card.style.minHeight=(node.height || defaultHeight(node))+'px';
+        card.classList.toggle('boundary',Boolean(node.role));
+        card.classList.toggle('expanded-card',Boolean(node.height >= 85));
+        if (layered) card.title = node.name;
+        const tone=node.tone==='purple'?'purple':node.tone==='green'?'green':node.tone==='amber'?'amber':'';
+        const symbol=node.symbol||node.id;
+        card.innerHTML=node.decision?'<span class="decision-shape"></span><span class="decision-text"></span>':'<div class="node-row"><span class="node-symbol '+tone+'"></span><span class="node-kind"></span></div><div class="node-name"></div><div class="node-desc"></div><div class="node-instruction"></div><div class="node-foot"></div>';
+        if(node.decision) card.querySelector('.decision-text').textContent=node.name;
+        else { card.querySelector('.node-name').textContent=node.name; card.querySelector('.node-desc').textContent=node.instruction ? '' : node.desc||''; card.querySelector('.node-instruction').textContent=node.instruction||''; card.querySelector('.node-symbol').textContent=symbol; card.querySelector('.node-kind').textContent=node.kind||'逻辑对象'; card.querySelector('.node-foot').textContent=(node.added?'任务增量 · ':'')+(node.module||'待归档'); }
+        ['top','right','bottom','left'].forEach(side=>{const port=document.createElement('span');port.className='link-port '+side;port.title='从此端口拖到目标节点连接';port.addEventListener('pointerdown',event=>beginWire(node,side,event));card.append(port);});
+        if (!node.decision) addResizeGrip(card,node);
+        card.addEventListener('pointerdown',event=>{if(layered||event.target.classList.contains('link-port'))return;dragState={id:node.id,startX:event.clientX,startY:event.clientY,x:node.x,y:node.y,moved:false};card.setPointerCapture(event.pointerId);});
+        card.addEventListener('pointermove',event=>{if(!dragState||dragState.id!==node.id)return;const dx=(event.clientX-dragState.startX)/zoom,dy=(event.clientY-dragState.startY)/zoom;if(Math.abs(dx)+Math.abs(dy)>4)dragState.moved=true;if(dragState.moved){node.x=Math.max(0,dragState.x+dx);node.y=Math.max(0,dragState.y+dy);card.style.left=node.x+'px';card.style.top=node.y+'px';renderEdges();}});
+        card.addEventListener('pointerup',()=>{if(dragState?.id===node.id){const moved=dragState.moved;dragState=null;if(moved){selectNode(node.id);persistWorkflow();}}});
+        card.addEventListener('click',()=>{if(dragState&&!dragState.moved)dragState=null;if(!dragState)selectNode(node.id);});
+        graph.append(card);
+        geometry.set(node.id,card);
+      });
+      const rows = layered ? layerRows() : [];
+      if (layered) {
+        ({width,height} = layoutLayers(rows));
+        Object.assign(graph.style,{width:`${width}px`,height:`${height}px`});
+        Object.assign(svg.style,{width:`${width}px`,height:`${height}px`});
+        svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+        for (const row of rows) {
+          const line = document.createElement('div');
+          line.className = 'layer-guide';
+          line.style.top = `${row.y-5}px`;
+          const label = document.createElement('span');
+          label.textContent = row.label;
+          line.append(label);
+          guides.append(line);
+        }
+      }
+      renderEdges();
+      const measuredHeight=layered ? height : Math.max(height,...flowNodes.map(node=>node.y+nodeSize(node).height+30));
+      if(measuredHeight>height) { graph.style.height=measuredHeight+'px'; svg.style.height=measuredHeight+'px'; svg.setAttribute('viewBox',`0 0 ${width} ${measuredHeight}`); }
+      const selectedEdge=flowEdges.find(edge=>edgeKey(edge)===selectedEdgeKey);
+      if(selectedEdge){
+        const a=nodeCenter(flowNodes.find(node=>node.id===selectedEdge.from)),b=nodeCenter(flowNodes.find(node=>node.id===selectedEdge.to));
+        const actions=document.createElement('div');actions.className='edge-actions';actions.style.left=((a.x+b.x)/2)+'px';actions.style.top=((a.y+b.y)/2-18)+'px';actions.setAttribute('aria-label','所选连接操作');
+        const modeLabels={forward:'单向依赖',reverse:'反向影响',both:'双向耦合',undirected:'无向关联'};
+        const modes=['forward','reverse','both','undirected'];
+        const modeButton=document.createElement('button');modeButton.type='button';modeButton.className='btn';modeButton.textContent=modeLabels[selectedEdge.mode||'forward'];modeButton.title='切换关系类型';modeButton.addEventListener('click',event=>{event.stopPropagation();selectedEdge.mode=modes[(modes.indexOf(selectedEdge.mode||'forward')+1)%modes.length];render();persistWorkflow();graph.focus({preventScroll:true});showToast('关系已切换：'+modeLabels[selectedEdge.mode]);});
+        const deleteButton=document.createElement('button');deleteButton.type='button';deleteButton.className='btn edge-delete';deleteButton.textContent='删除连接';deleteButton.addEventListener('click',event=>{event.stopPropagation();removeSelectedEdge();});
+        actions.append(modeButton,deleteButton);graph.append(actions);positionEdgeActions();
+      }
+      document.getElementById('nodeCount').textContent=(layered ? rows.length+' 层 · ' : '')+flowNodes.length+' 个节点 · '+flowEdges.length+' 条关系';
+    }
+    function positionEdgeActions(){
+      const actions=graph.querySelector('.edge-actions'),edge=flowEdges.find(item=>edgeKey(item)===selectedEdgeKey);if(!actions||!edge)return;
+      const path=graph.querySelector('.edge-visible.selected'),point=selectedEdgeAnchor||path.getPointAtLength(path.getTotalLength()/2);
+      const canvas=document.getElementById('flowCanvas'),box=canvas.getBoundingClientRect(),rect=graph.getBoundingClientRect();
+      const left=(Math.max(box.left+canvas.clientLeft,0)-rect.left+8)/zoom,right=(Math.min(box.left+canvas.clientLeft+canvas.clientWidth,innerWidth)-rect.left-8)/zoom;
+      const top=(Math.max(box.top+canvas.clientTop,0)-rect.top+8)/zoom,bottom=(Math.min(box.top+canvas.clientTop+canvas.clientHeight,innerHeight)-rect.top-8)/zoom;
+      const halfWidth=actions.offsetWidth/2,halfHeight=actions.offsetHeight/2;
+      actions.style.left=Math.max(left+halfWidth,Math.min(right-halfWidth,point.x))+'px';
+      actions.style.top=Math.max(top+halfHeight,Math.min(bottom-halfHeight,point.y-25))+'px';
+    }
+    document.getElementById('flowCanvas').addEventListener('scroll',positionEdgeActions);
+    window.addEventListener('resize',positionEdgeActions);window.addEventListener('scroll',positionEdgeActions);
+    function addResizeGrip(card,node) {
+      const grip = document.createElement('span');
+      grip.className = 'resize-grip';
+      grip.title = '拖动调整卡片大小';
+      grip.addEventListener('pointerdown',event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        resizing = {id:node.id,startX:event.clientX,startY:event.clientY,...nodeSize(node)};
+        grip.setPointerCapture(event.pointerId);
+      });
+      grip.addEventListener('pointermove',event=>{
+        if (resizing?.id !== node.id) return;
+        node.width = Math.max(120,Math.min(700,Math.round(resizing.width+(event.clientX-resizing.startX)/zoom)));
+        node.height = Math.max(48,Math.min(600,Math.round(resizing.height+(event.clientY-resizing.startY)/zoom)));
+        card.style.width = node.width+'px';
+        card.style.minHeight = node.height+'px';
+        if (!layered) renderEdges();
+      });
+      function finish(event) {
+        event.stopPropagation();
+        if (resizing?.id !== node.id) return;
+        resizing = null;
+        selectNode(node.id);
+        persistWorkflow();
+      }
+      grip.addEventListener('pointerup',finish);
+      grip.addEventListener('pointercancel',finish);
+      grip.addEventListener('lostpointercapture',finish);
+      grip.addEventListener('click',event=>event.stopPropagation());
+      card.append(grip);
+    }
+    function renderEdges(){
+      const svg=graph.querySelector('.connections');if(!svg)return;
+      svg.querySelectorAll('[data-edge-index]').forEach(path=>{const edge=flowEdges[Number(path.dataset.edgeIndex)];if(edge){path.setAttribute('d',edgePath(edge));path.classList.toggle('feedback',isFeedback(edge));}});
+      svg.querySelectorAll('.edge-hit').forEach(path=>{const edge=flowEdges.find(item=>edgeKey(item)===path.dataset.edgeKey);if(edge)path.setAttribute('d',edgePath(edge));});
+      graph.querySelectorAll('[data-edge-label-index]').forEach(label=>{const edge=flowEdges[Number(label.dataset.edgeLabelIndex)],a=nodeCenter(flowNodes.find(node=>node.id===edge.from)),b=nodeCenter(flowNodes.find(node=>node.id===edge.to));const path = svg.querySelector(`[data-edge-index="${label.dataset.edgeLabelIndex}"]`);
+        const point = layered && path?.getTotalLength() ? path.getPointAtLength(path.getTotalLength()/2) : {x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+        const half=label.offsetWidth/2;
+        label.style.left=`${Math.max(half,Math.min(graph.offsetWidth-half,point.x))}px`;
+        label.style.top=`${point.y-10}px`;
+      });
+      positionEdgeActions();
+    }
+    function removeSelectedEdge(){
+      const edge=flowEdges.find(item=>edgeKey(item)===selectedEdgeKey);if(!edge)return;
+      flowEdges=flowEdges.filter(item=>item!==edge);selectedEdgeKey=null;render();persistWorkflow();graph.focus({preventScroll:true});showToast('连接已删除 · 当前 '+flowEdges.length+' 条关系');
+    }
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&(linkSourceId||selectedEdgeKey)){cancelConnection();selectedEdgeKey=null;render();graph.focus({preventScroll:true});return;}
+      if(!selectedEdgeKey||(event.key!=='Delete'&&event.key!=='Backspace'))return;
+      if(event.target instanceof HTMLElement&&(event.target.isContentEditable||event.target.closest('input,textarea,select')))return;
+      if(!graph.contains(event.target))return;
+      event.preventDefault();removeSelectedEdge();
+    });
+    graph.addEventListener('click',event=>{if((event.target===graph||event.target.classList?.contains('connections'))&&selectedEdgeKey){selectedEdgeKey=null;render();}});
+    function updateNode() {
+      const node=flowNodes.find(item=>item.id===selectedId); if(!node)return;
+      const name=document.getElementById('nodeNameInput').value.trim(); if(!name){showToast('请填写节点名称');return;}
+      node.name=name; node.instruction=document.getElementById('nodeInstruction').value.trim(); node.exit=document.getElementById('nodeExit').value.trim(); node.module=document.getElementById('nodeModule').value; const evidenceField=document.getElementById('nodeEvidence'); if(evidenceField)node.source=evidenceField.value.trim(); node.desc=node.instruction.slice(0,24)+(node.instruction.length>24?'…':'');
+      const sources=node.source?[node.source]:['请记录证据路径或来源'];
+      document.getElementById('nodeSourceSummary').textContent=sources.join(' · ');
+      document.getElementById('moduleSourceList').innerHTML='';
+      document.getElementById('inspectorTitle').textContent=node.id+' · '+node.name; render();persistWorkflow();showToast('节点修改已应用到当前任务流程');
+    }
+    function insertNode(afterId, byAgent=false) {
+      const existing=flowNodes.find(item=>item.id===afterId);
+      let serial=1; while(flowNodes.some(item=>item.id==='N'+serial))serial++; const nextId='N'+serial;
+      const module=existing?.module||'本任务新增模块';
+      if(!moduleInfo[module]) moduleInfo[module]=['本任务新建模块；档案将在验证后整理'];
+      const canvas=document.getElementById('flowCanvas');const rect=canvas.getBoundingClientRect();
+      const node={id:nextId,name:byAgent?'待验证逻辑对象':'新逻辑对象',kind:byAgent?'Agent 增量':'逻辑对象',module,desc:'可拖动并自由建立关系',instruction:byAgent?'依据执行中新发现的证据，补充函数、地址、模块、数据结构或约束对象，并记录来源。':'描述此逻辑对象及其与其他对象的关系；节点类型不预设处理阶段。',exit:'填写可核验的对象事实或关系条件',tone:'amber',added:true,x:Math.max(20,(canvas.scrollLeft+rect.width/2)/zoom-80),y:Math.max(20,(canvas.scrollTop+rect.height/2)/zoom-54)};
+      if (layered) {
+        const lastLayer = Math.max(1,...flowNodes.map(item=>item.layer ?? 0));
+        node.layer = existing?.layer ?? (existing?.role==='exit' ? lastLayer : 1);
+        node.x = node.y = 0;
+      }
+      flowNodes.push(node);selectedId=node.id;selectNode(node.id);persistWorkflow();showToast(byAgent?'Agent 已补充逻辑对象；请按新证据连接':'已新增节点，可调整层级并连接');
+    }
+    document.getElementById('connectBtn').addEventListener('click',()=>{
+      if(linkSourceId){cancelConnection();showToast('已取消连接模式');render();return;}
+      if(!flowNodes.some(node=>node.id===selectedId)){showToast('请先新增并选择一个逻辑对象');return;}
+      selectedEdgeKey=null;linkSourceId=selectedId;document.body.classList.add('link-mode-active');document.getElementById('connectBtn').classList.add('link-mode');showToast('点击目标节点建立连接；点击连线可修改关系或删除');render();
+    });
+    document.getElementById('updateNodeBtn').addEventListener('click',updateNode);
+    document.getElementById('addNodeBtn').addEventListener('click',()=>insertNode(selectedId));
+    document.getElementById('agentNodeBtn').addEventListener('click',()=>insertNode(selectedId,true));
+    document.getElementById('deleteNodeBtn').addEventListener('click',()=>{
+      const node=flowNodes.find(item=>item.id===selectedId); if(!node){showToast('请先选择逻辑节点');return;}
+      if (node.role) return;
+      cancelConnection();const removedId=selectedId;flowNodes=flowNodes.filter(item=>item.id!==removedId);flowEdges=flowEdges.filter(edge=>edge.from!==removedId&&edge.to!==removedId);selectedEdgeKey=null;selectedId=flowNodes[Math.max(0,flowNodes.findIndex(item=>item.id==='N4'))]?.id||flowNodes[0]?.id;if(selectedId)selectNode(selectedId);else {document.getElementById('inspectorTitle').textContent='未选择节点';render();}persistWorkflow();showToast('已从本任务逻辑链移除节点');
+    });
+    document.getElementById('templateBtn').addEventListener('click',()=>{
+      if(window.taskboardCommit && flowNodes.length && !window.confirm('用通用模板替换当前全部节点和连线？'))return;
+      cancelConnection();
+      const boundaries = flowNodes.filter(node=>node.role);
+      flowNodes = genericNodes.map((node,index)=>({...node,...(layered ? {layer:index+1} : {})}));
+      if (layered) {
+        const ids = new Set(boundaries.map(node=>node.id));
+        flowNodes.forEach((node,index)=>{
+          if (ids.has(node.id)) {
+            let suffix=index+1;
+            while (ids.has(`Template${suffix}`)) suffix++;
+            node.id=`Template${suffix}`;
+          }
+          ids.add(node.id);
+        });
+        flowNodes.unshift(...boundaries);
+      }
+      flowEdges=[];
+      selectedEdgeKey=null;
+      selectedId=flowNodes.find(node=>!node.role)?.id;selectNode(selectedId);persistWorkflow();showToast('已载入对象模板，可以按证据建立关系');
+    });
+    document.getElementById('saveBtn').addEventListener('click',()=>{
+      if(flowNodes.some(node=>node.id===selectedId)){
+        if(!document.getElementById('nodeNameInput').value.trim()){showToast('请填写节点名称');return;}
+        commitNodeDraft();document.getElementById('inspectorTitle').textContent=selectedId+' · '+flowNodes.find(node=>node.id===selectedId).name;render();
+      }
+      if(persistWorkflow())showToast(window.taskboardCommit?'正在保存任务流程':'任务流程已保存到当前浏览器草稿');
+    });
+    function commitNodeDraft(){
+      const node=flowNodes.find(item=>item.id===selectedId);if(!node)return;
+      const name=document.getElementById('nodeNameInput').value.trim();if(name)node.name=name;
+      node.instruction=document.getElementById('nodeInstruction').value.trim();node.exit=document.getElementById('nodeExit').value.trim();node.module=document.getElementById('nodeModule').value||node.module; const evidenceField=document.getElementById('nodeEvidence'); if(evidenceField)node.source=evidenceField.value.trim(); node.desc=node.instruction.slice(0,24)+(node.instruction.length>24?'…':'');
+    }
+    function persistWorkflow(){
+      if(window.taskboardCommit) return window.taskboardCommit(workflowSnapshot());
+      const id=document.getElementById('taskId').textContent;
+      try {localStorage.setItem('taskboard:'+id+':workflow',JSON.stringify({version:4,...workflowSnapshot(),savedAt:new Date().toISOString()}));document.getElementById('storagePath').textContent='浏览器草稿：'+id+' · 已自动保存';return true;}
+      catch (_) {document.getElementById('storagePath').textContent='草稿保存失败 · 请检查浏览器存储';showToast('草稿保存失败，请保持页面打开');return false;}
+    }
+    window.addEventListener('beforeunload',()=>{if (!window.taskboardCommit) {commitNodeDraft();persistWorkflow();}});
+    window.addEventListener('taskboard:before-reload',()=>{commitNodeDraft();persistWorkflow();});
+    ['nodeNameInput','nodeInstruction','nodeExit'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{commitNodeDraft();persistWorkflow();}));
+    document.getElementById('nodeModule').addEventListener('change',()=>{commitNodeDraft();persistWorkflow();});
+    document.getElementById('nodeLayer').addEventListener('change',event=>{
+      const node=flowNodes.find(item=>item.id===selectedId);
+      if (!layered || !node || node.role || !event.target.value) return;
+      node.layer=Math.max(1,Math.min(299,Math.round(Number(event.target.value))));
+      selectNode(node.id);
+      persistWorkflow();
+    });
+    for (const [id, property, minimum, maximum] of [['nodeWidth','width',120,700],['nodeHeight','height',48,600]]) {
+      document.getElementById(id)?.addEventListener('change',event=>{
+        const node=flowNodes.find(item=>item.id===selectedId);
+        if (!node || node.decision || !event.target.value) return;
+        node[property]=Math.max(minimum,Math.min(maximum,Math.round(Number(event.target.value))));
+        selectNode(node.id);
+        persistWorkflow();
+      });
+    }
+    document.getElementById('nodeEvidence')?.addEventListener('input',()=>{commitNodeDraft();persistWorkflow();});
+    document.getElementById('shareCandidateBtn').addEventListener('click',()=>showToast('已提交给任务管理 Agent 检查重复与合并候选'));
+    const hash=new URLSearchParams(location.hash.slice(1));
+    const taskId=hash.get('task');
+    const taskTitle=hash.get('title');
+    const taskSummary=hash.get('summary');
+    const taskRoute=hash.get('route');
+    if(taskId) document.getElementById('taskId').textContent=taskId;
+    document.getElementById('storagePath').textContent='浏览器草稿：'+(taskId||'TB-098')+' · 修改后自动保存';
+    if(taskTitle) document.querySelector('.heading h1').textContent=taskTitle+' · 流程';
+    if(taskSummary) document.querySelector('.task-info b').textContent=taskSummary;
+    if(taskId && taskRoute && !['TB-098','TB-104'].includes(taskId)) {
+      let routeTokens=taskRoute.split(/\s*(?:→|->)\s*/).filter(Boolean).filter(token=>!['S','C'].includes(token));
+      if(taskId==='TB-104' && !routeTokens.includes('N5')) routeTokens.splice(Math.max(1,routeTokens.length-1),0,'N5');
+      const names={N1:'读取客户端协议',N2:'核对服务端解析',N3:'对照字段差异',N4:'还原属性链',N5:'容器适配',N6:'双端回归验证'};
+      flowNodes=routeTokens.map((token,index)=>{
+        const isKnown=/^(S|C|N\d+)$/.test(token);
+        const id=/^N\d+$/.test(token)?token:'N'+(index+1);
+        const name=isKnown?(names[token]||('处理步骤 '+token)):token;
+        const isContainer=id==='N5'||name.includes('容器')||name.includes('适配');
+        const module=isContainer?'服务端属性容器':id==='N1'?'客户端协议':id==='N2'?'服务端属性解析':'跨模块验证';
+        return {id,name:isContainer?'容器适配':name,kind:isContainer?'模块':'逻辑对象',module,desc:isContainer?'补齐服务端容器结构':isKnown?'来自任务关联资料的逻辑对象':'由任务描述生成的待核实对象',instruction:isContainer?'依据客户端字段定义，将服务端属性结果映射到目标容器结构，保持字段顺序、类型与兼容性。':'按本任务“'+name+'”追踪实际函数、地址、模块或数据关系；先用项目知识库来源核实名称与关系，再记录证据。',exit:isContainer?'服务端容器结构与客户端字段定义逐项对应':'此对象及其关系有源码或资料证据',tone:isContainer?'amber':id==='N1'||id==='N3'?'purple':'blue',added:isContainer,x:560,y:45+index*180};
+      });
+      flowEdges=flowNodes.slice(0,-1).map((node,index)=>({from:node.id,to:flowNodes[index+1].id,mode:'forward'}));
+      if(!flowNodes.some(item=>item.id===selectedId)) selectedId=flowNodes[0]?.id;
+    }
+    try {
+      const saved=JSON.parse(localStorage.getItem('taskboard:'+(taskId||'TB-098')+':workflow')||'null');
+      if(saved&&Array.isArray(saved.nodes)&&Array.isArray(saved.edges)){
+        layered = saved.layout === 'layered';
+        const ids=new Set();flowNodes=saved.nodes.filter(node=>node&&typeof node.id==='string'&&Number.isFinite(node.x)&&Number.isFinite(node.y)&&!ids.has(node.id)&&ids.add(node.id));
+        const pairs=new Set();flowEdges=saved.edges.filter(edge=>{if(!edge||!ids.has(edge.from)||!ids.has(edge.to)||edge.from===edge.to)return false;const key=JSON.stringify([edge.from,edge.to].sort());if(pairs.has(key))return false;pairs.add(key);return true;}).map(edge=>({...edge,mode:['forward','reverse','both','undirected'].includes(edge.mode)?edge.mode:'forward'}));
+        if(!flowNodes.some(node=>node.id===selectedId))selectedId=flowNodes[0]?.id;
+      }
+    } catch (_) {}
+    render();if(selectedId)selectNode(selectedId);else document.getElementById('inspectorTitle').textContent='未选择节点';
+  </script>
+<script>if(location.protocol.startsWith("http"))document.querySelector("main").inert=true;</script>
+<script type="module" src="/workflow-sync.mjs"></script>
+</body>
+</html>
